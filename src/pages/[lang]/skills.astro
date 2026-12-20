@@ -1,0 +1,28 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getAbout, langPaths } from '../../lib';
+import { t, type Lang } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const about = await getAbout(lang);
+const skills = await getEntry('skills', lang);
+const groups = skills?.data.groups ?? [];
+---
+<Base lang={lang} title={`${t(lang, 'nav.skills')} — ${about.data.name}`} description={about.data.headline} path="skills">
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader tag={t(lang, 'skills.tag')} title={t(lang, 'skills.title')} level={1} />
+      <div class="skills-grid">
+        {groups.map((g) => (
+          <div class="skill-group reveal">
+            <h2 class="skill-group-title">{g.title}</h2>
+            <div class="tags">{g.items.map((i) => <span class="tag">{i}</span>)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

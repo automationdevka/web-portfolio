@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getAbout, getPosts, langPaths } from '../../lib';
+import { t, url, cvFile, type Lang } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const about = await getAbout(lang);
+const d = about.data;
+const posts = (await getPosts(lang)).slice(0, 3);
+---
+<Base lang={lang} title={`${d.name} — ${d.headline}`} description={d.heroText} path="">
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-inner">
+      <div class="hero-tag">{t(lang, 'hero.tag')}</div>
+      <p class="hero-name">{d.name} · {d.location}</p>
+      <h1>
+        {d.heroLines.map((line, i) => (
+          <span class="line"><span class={i === 1 ? 'accent-word' : undefined}>{line}</span></span>
+        ))}
+      </h1>
+      <p class="hero-desc">{d.heroText}</p>
+      <div class="hero-cta">
+        <a href={url(`${lang}/experience`)} class="btn btn-primary">{t(lang, 'hero.cta.experience')}</a>
+        <a href={url(cvFile[lang])} class="btn btn-outline" download>{t(lang, 'hero.cta.cv')}</a>
+      </div>
+      <div class="hero-stats">
+        {d.stats.map((s) => (
+          <div><span class="stat-num">{s.value}</span><span class="stat-label">{s.label}</span></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section alt">
+      <div class="wrap">
+        <SectionHeader tag={t(lang, 'blog.tag')} title={t(lang, 'home.latest')} />
+        <div class="cards">{posts.map((post) => <PostCard post={post} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>

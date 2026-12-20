@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getAbout, getJobs, langPaths } from '../../lib';
+import { t, url, cvFile, type Lang } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const about = await getAbout(lang);
+const jobs = await Promise.all((await getJobs(lang)).map(async (j) => ({ ...j, Content: (await render(j)).Content })));
+---
+<Base lang={lang} title={`${t(lang, 'nav.experience')} — ${about.data.name}`} description={about.data.headline} path="experience">
+  <section class="section">
+    <div class="wrap narrow">
+      <SectionHeader tag={t(lang, 'exp.tag')} title={t(lang, 'exp.title')} level={1} />
+      <div class="timeline">
+        {jobs.map(({ data, Content }) => (
+          <article class="job reveal">
+            <div class="job-period">{data.period}</div>
+            <h2 class="job-company">{data.company}</h2>
+            <div class="job-role">{data.role}</div>
+            <div class="prose"><Content /></div>
+            {data.stack.length > 0 && <div class="tags" aria-label={t(lang, 'exp.stack')}>{data.stack.map((s) => <span class="tag">{s}</span>)}</div>}
+          </article>
+        ))}
+      </div>
+      <a class="btn btn-primary" href={url(cvFile[lang])} download>{t(lang, 'hero.cta.cv')}</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import { getAbout, getPosts, langPaths } from '../../../lib';
+import { t, type Lang } from '../../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const about = await getAbout(lang);
+const posts = await getPosts(lang);
+---
+<Base lang={lang} title={`${t(lang, 'nav.blog')} — ${about.data.name}`} description={t(lang, 'blog.title')} path="blog">
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader tag={t(lang, 'blog.tag')} title={t(lang, 'blog.title')} level={1} />
+      {posts.length === 0
+        ? <p class="prose">{t(lang, 'blog.empty')}</p>
+        : <div class="cards">{posts.map((post) => <PostCard post={post} lang={lang} />)}</div>}
+    </div>
+  </section>
+</Base>

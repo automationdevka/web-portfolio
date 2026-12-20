@@ -1,0 +1,55 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getAbout, langPaths } from '../../lib';
+import { t, url, type Lang } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const about = await getAbout(lang);
+const d = about.data;
+const { Content } = await render(about);
+const initials = d.name.split(' ').map((w) => w[0]).join('');
+---
+<Base lang={lang} title={`${t(lang, 'nav.about')} — ${d.name}`} description={d.headline} path="about">
+  <section class="section">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-visual reveal">
+          <div class="about-frame">
+            <div class="about-corner tl"></div><div class="about-corner tr"></div>
+            <div class="about-corner bl"></div><div class="about-corner br"></div>
+            <div class="about-avatar" aria-hidden="true">{initials}</div>
+          </div>
+          <div class="about-badge"><span class="pulse"></span> {t(lang, 'hero.tag')}</div>
+        </div>
+        <div class="reveal">
+          <SectionHeader tag={t(lang, 'about.tag')} title={d.name} level={1} />
+          <p class="card-sub">{d.headline} · {d.location}</p>
+          <div class="prose"><Content /></div>
+          <a class="btn btn-outline" href={url(`${lang}/contacts`)}>{t(lang, 'nav.contacts')} →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <SectionHeader tag={t(lang, 'about.education')} title={t(lang, 'about.education')} />
+      <div class="cards">
+        {d.education.map((e) => (
+          <div class="card reveal">
+            <div class="card-meta">{e.years}</div>
+            <div class="card-title">{e.school}</div>
+            <div class="card-desc">{e.field}</div>
+          </div>
+        ))}
+      </div>
+      <h3 class="sub">{t(lang, 'about.certificates')}</h3>
+      <ul class="prose reveal">
+        {d.certificates.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

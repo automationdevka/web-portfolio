@@ -1,0 +1,22 @@
+---
+// Корень сайта: перенаправляет на язык браузера (по умолчанию — украинский).
+import { url, defaultLang } from '../i18n';
+const target = url(`${defaultLang}/`);
+const ru = url('ru/'), en = url('en/');
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Oleksandr Kutsokon</title>
+    <meta http-equiv="refresh" content={`2; url=${target}`} />
+    <script is:inline define:vars={{ target, ru, en }}>
+      const l = (navigator.language || '').toLowerCase();
+      location.replace(l.startsWith('ru') ? ru : l.startsWith('uk') ? target : l.startsWith('en') ? en : target);
+    </script>
+  </head>
+  <body style="background:#080c10;color:#e2e8f0;font-family:sans-serif;padding:2rem">
+    <a href={url('ua/')} style="color:#00d4ff">Українська</a> · <a href={ru} style="color:#00d4ff">Русский</a> · <a href={en} style="color:#00d4ff">English</a>
+  </body>
+</html>

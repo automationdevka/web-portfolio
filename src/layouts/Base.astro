@@ -1,0 +1,96 @@
+---
+import '../styles/global.css';
+import { languages, langs, htmlLang, t, url, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Путь страницы без языка, например "experience" или "blog". Для переключателя языков. */
+  path?: string;
+}
+const { lang, title, description, path = '' } = Astro.props;
+const current = path.replace(/\/$/, '');
+const nav = [
+  ['', 'nav.home'],
+  ['about', 'nav.about'],
+  ['experience', 'nav.experience'],
+  ['skills', 'nav.skills'],
+  ['blog', 'nav.blog'],
+  ['contacts', 'nav.contacts'],
+] as const;
+const isActive = (p: string) => (p === '' ? current === '' : current === p || current.startsWith(p + '/'));
+// Для статей блога у переводов другие адреса, поэтому переключатель ведёт на список статей.
+const switchPath = current.startsWith('blog/') ? 'blog' : current;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const name = { ru: 'Александр Куцоконь', ua: 'Олександр Куцоконь', en: 'Oleksandr Kutsokon' }[lang];
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {langs.map((l) => (
+      <link rel="alternate" hreflang={htmlLang[l]} href={new URL(url(`${l}/${switchPath}`), Astro.site)} />
+    ))}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;800&display=swap&subset=cyrillic" rel="stylesheet" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a class="nav-logo" href={url(`${lang}/`)}><span>~/</span>kutsokon</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-right">☰ Menu</button>
+      <div class="nav-right" id="nav-right">
+        <ul class="nav-links">
+          {nav.map(([p, key]) => (
+            <li><a href={url(`${lang}/${p}`)} aria-current={isActive(p) ? 'page' : undefined}>{t(lang, key)}</a></li>
+          ))}
+        </ul>
+        <div class="lang-switch" aria-label="Language">
+          {langs.map((l) => (
+            <a href={url(`${l}/${switchPath}`)} hreflang={htmlLang[l]} lang={htmlLang[l]} aria-current={l === lang ? 'true' : undefined}>{languages[l]}</a>
+          ))}
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer>
+      <span>© {new Date().getFullYear()} — {name}</span>
+      <span>{t(lang, 'footer.made')}</span>
+    </footer>
+
+    <script>
+      const nav = document.getElementById('site-nav');
+      const toggle = nav?.querySelector<HTMLButtonElement>('.nav-toggle');
+      toggle?.addEventListener('click', () => {
+        const open = nav!.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e, i) => {
+          if (e.isIntersecting) {
+            (e.target as HTMLElement).style.transitionDelay = `${(i % 3) * 80}ms`;
+            e.target.classList.add('visible');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

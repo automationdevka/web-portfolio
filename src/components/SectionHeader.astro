@@ -1,0 +1,12 @@
+---
+interface Props { tag: string; title: string; level?: 1 | 2 }
+const { tag, title, level = 2 } = Astro.props;
+const H = level === 1 ? 'h1' : 'h2';
+---
+<div class="section-header reveal">
+  <div class="section-tag">{tag}</div>
+  <H class={level === 1 ? 'page-title' : undefined}>{title}</H>
+</div>
+<style>
+  .page-title { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; margin: 0; }
+</style>

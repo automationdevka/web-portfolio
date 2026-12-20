@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dateFmt, slugOf, url, type Lang } from '../i18n';
+interface Props { post: CollectionEntry<'blog'>; lang: Lang }
+const { post, lang } = Astro.props;
+---
+<article class="card reveal">
+  <div class="card-meta">{dateFmt(lang, post.data.date)}</div>
+  <h3 class="card-title"><a href={url(`${lang}/blog/${slugOf(post.id)}`)}>{post.data.title}</a></h3>
+  <p class="card-desc">{post.data.description}</p>
+  {post.data.tags.length > 0 && <div class="tags">{post.data.tags.map((tg) => <span class="tag">{tg}</span>)}</div>}
+</article>
