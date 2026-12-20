@@ -22,6 +22,7 @@ export const ui = {
     'contacts.email': 'Написать письмо', 'contacts.cv': 'Резюме (PDF)', 'contacts.cvAll': 'Резюме на других языках',
     'home.more': 'Подробнее обо мне →', 'home.latest': 'Последние заметки',
     'footer.made': 'Сайт на Astro · GitHub Pages',
+    'theme.toggle': 'Сменить тему',
   },
   ua: {
     'nav.home': 'Головна', 'nav.about': 'Про мене', 'nav.experience': 'Досвід', 'nav.skills': 'Навички',
@@ -38,6 +39,7 @@ export const ui = {
     'contacts.email': 'Написати листа', 'contacts.cv': 'Резюме (PDF)', 'contacts.cvAll': 'Резюме іншими мовами',
     'home.more': 'Детальніше про мене →', 'home.latest': 'Останні нотатки',
     'footer.made': 'Сайт на Astro · GitHub Pages',
+    'theme.toggle': 'Змінити тему',
   },
   en: {
     'nav.home': 'Home', 'nav.about': 'About', 'nav.experience': 'Experience', 'nav.skills': 'Skills',
@@ -54,6 +56,7 @@ export const ui = {
     'contacts.email': 'Send an email', 'contacts.cv': 'CV (PDF)', 'contacts.cvAll': 'CV in other languages',
     'home.more': 'More about me →', 'home.latest': 'Latest notes',
     'footer.made': 'Built with Astro · GitHub Pages',
+    'theme.toggle': 'Toggle theme',
   },
 } as const;
 
